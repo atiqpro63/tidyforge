@@ -33,9 +33,7 @@ def is_formula_risk(val):
         return False
     if s[0] in FORMULA_PREFIXES:
         return True
-    if s[0]=="-" and not NEG_NUM_RE.match(s.strip()):
-        return True
-    return False
+    return s[0]=="-" and not NEG_NUM_RE.match(s.strip())
 
 
 def _infer_type(values, is_lead_zero):
