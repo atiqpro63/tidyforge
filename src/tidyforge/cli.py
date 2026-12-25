@@ -1,4 +1,5 @@
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -28,6 +29,7 @@ def main(argv=None):
 
     p_ins=sub.add_parser("inspect", help="Audit a file without writing outputs.")
     p_ins.add_argument("input", help="Path to CSV or Excel file.")
+    p_ins.add_argument("--json", action="store_true", help="Print audit results as JSON.")
 
     p_cln=sub.add_parser("clean", help="Clean file and generate script + audit report.")
     p_cln.add_argument("input", help="Path to CSV or Excel file.")
@@ -44,7 +46,10 @@ def main(argv=None):
     audit=audit_table(df, meta)
 
     if args.command=="inspect":
-        _print_summary(meta, audit)
+        if args.json:
+            print(json.dumps({"file": meta, "audit": audit}, indent=2, default=str))
+        else:
+            _print_summary(meta, audit)
         return 0
 
     cleaned=clean_dataframe(df, audit)
