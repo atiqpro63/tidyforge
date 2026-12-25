@@ -6,6 +6,15 @@ Offline CSV/Excel auditor, safe cleaner, and reproducible Pandas pipeline genera
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B.svg)](https://tidyforge.streamlit.app)
+
+## Live Demo
+
+Try it in the browser with no install: **[Launch tidyforge on Streamlit Community Cloud](https://YOUR-APP.streamlit.app)**
+
+![tidyforge landing page](docs/ui-home.png)
+
+![tidyforge sample audit dashboard](docs/ui-results.png)
+
 Drop in a broken CSV or Excel file and get **3 artifacts in seconds** — without sending private data to any server:
 
 1. `clean_<file>.csv` — trimmed, deduplicated, formula-safe copy (leading zeros preserved)
