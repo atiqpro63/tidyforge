@@ -570,9 +570,8 @@ with tab_prev:
         st.caption(f"Showing first {min(50, len(cleaned))} of {len(cleaned)} rows")
         st.dataframe(cleaned.head(50), use_container_width=True)
 
-with tab_rep:
-    with st.container(border=True):
-        st.markdown(report_md)
+with tab_rep, st.container(border=True):
+    st.markdown(report_md)
 
 with tab_code:
     st.caption("Standalone Pandas script — runs locally with zero dependency on tidyforge.")
