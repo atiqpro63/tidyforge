@@ -28,9 +28,11 @@ def main(argv=None):
 
     p_ins=sub.add_parser("inspect", help="Audit a file without writing outputs.")
     p_ins.add_argument("input", help="Path to CSV or Excel file.")
+    p_ins.add_argument("--sheet", default=0, help="Excel sheet name or index (default: 0).")
 
     p_cln=sub.add_parser("clean", help="Clean file and generate script + audit report.")
     p_cln.add_argument("input", help="Path to CSV or Excel file.")
+    p_cln.add_argument("--sheet", default=0, help="Excel sheet name or index (default: 0).")
     p_cln.add_argument("--out", default="tidy_out", help="Output folder (default: tidy_out).")
     p_cln.add_argument("--dry-run", action="store_true", help="Preview summary without writing files.")
 
@@ -40,7 +42,8 @@ def main(argv=None):
         print(f"Error: file not found: {src}", file=sys.stderr)
         return 1
 
-    df, meta=load_table(src)
+    sheet=int(args.sheet) if str(args.sheet).isdigit() else args.sheet
+    df, meta=load_table(src, sheet=sheet)
     audit=audit_table(df, meta)
 
     if args.command=="inspect":
