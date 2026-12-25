@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from tidyforge.auditor import audit_table, is_formula_risk
 from tidyforge.loader import load_table
 

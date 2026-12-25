@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from tidyforge.auditor import audit_table
 from tidyforge.loader import load_table
 from tidyforge.reporter import build_audit_report

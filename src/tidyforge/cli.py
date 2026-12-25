@@ -1,6 +1,7 @@
 import argparse
 import sys
 from pathlib import Path
+
 from .auditor import audit_table
 from .codegen import clean_dataframe, generate_pipeline_script
 from .loader import load_table

@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from tidyforge.loader import load_table, load_table_bytes
 
 SAMPLE=Path(__file__).resolve().parent.parent / "samples" / "messy_sales.csv"

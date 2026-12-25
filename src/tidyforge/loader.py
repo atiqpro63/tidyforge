@@ -1,6 +1,7 @@
 import csv
 import io
 from pathlib import Path
+
 import pandas as pd
 from charset_normalizer import from_bytes
 

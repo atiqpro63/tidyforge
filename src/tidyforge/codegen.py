@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from .auditor import NULL_TOKENS, is_formula_risk
 
 
