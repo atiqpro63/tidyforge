@@ -70,7 +70,7 @@ def audit_table(df, meta):
         ws_count=int((series!=stripped).sum())
         whitespace_cells+=ws_count
 
-        null_mask=stripped.map(lambda x: x.lower() in NULL_TOKENS)
+        null_mask=stripped.map(lambda x: x.lower() in NULL_TOKENS).astype(bool)
         null_count=int(null_mask.sum())
         hidden_nulls+=null_count
 
@@ -83,7 +83,7 @@ def audit_table(df, meta):
         if has_lead_zero:
             leading_zero_cols.append(header_map[str(col)])
 
-        formula_hits=int(series.map(is_formula_risk).sum())
+        formula_hits=int(series.map(is_formula_risk).astype(bool).sum())
         formula_cells+=formula_hits
 
         examples=[]
