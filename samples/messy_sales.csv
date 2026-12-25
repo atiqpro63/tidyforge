@@ -1,0 +1,6 @@
+ Order ID ; Customer Name ; Amount ; Order Date ; Status ; Notes 
+00412; Alice Khan ;1250.50;2026-11-01;paid;=1+1
+00413;Bilal Ahmed;-45.20;2026-11-02;paid;normal refund
+00412; Alice Khan ;1250.50;2026-11-01;paid;=1+1
+00414;Sara Noor;N/A;2026-11-03;paid;--
+00415;Usman Raza;300.00;2026-11-04;paid;NULL
