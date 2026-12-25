@@ -1,4 +1,7 @@
+from io import BytesIO
 from pathlib import Path
+
+from openpyxl import Workbook
 
 from tidyforge.loader import load_table, load_table_bytes
 
@@ -19,3 +22,26 @@ def test_load_utf8_bom():
     assert meta["delimiter"]==";"
     assert list(df.columns)==["id", "name"]
     assert df.loc[0, "id"]=="001"
+
+
+def test_load_header_only_csv():
+    df, meta=load_table_bytes(b"id;name\n", "empty.csv")
+    assert df.shape==(0, 2)
+    assert list(df.columns)==["id", "name"]
+    assert meta["delimiter"]==";"
+
+
+def test_load_xlsx_bytes():
+    workbook=Workbook()
+    workbook.active.append(["id", "name"])
+    workbook.active.append(["001", "N/A"])
+    workbook.create_sheet("Other").append(["other"])
+    with BytesIO() as buffer:
+        workbook.save(buffer)
+        df, meta=load_table_bytes(buffer.getvalue(), "sample.xlsx")
+
+    assert list(df.columns)==["id", "name"]
+    assert df.values.tolist()==[["001", "N/A"]]
+    assert meta["encoding"]=="xlsx"
+    assert meta["sheet"]==0
+    assert meta["delimiter"] is None
