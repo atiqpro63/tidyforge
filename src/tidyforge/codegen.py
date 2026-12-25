@@ -1,28 +1,34 @@
 from pathlib import Path
 
-from .auditor import NULL_TOKENS, is_formula_risk
+from .auditor import NULL_TOKENS, is_formula_risk, parse_null_tokens
 
 
-def clean_dataframe(df, audit):
+def _effective_null_tokens(audit, extra_null_tokens=None):
+    base=set(audit["null_tokens"]) if "null_tokens" in audit else set(NULL_TOKENS)
+    return base | parse_null_tokens(extra_null_tokens)
+
+
+def clean_dataframe(df, audit, extra_null_tokens=None):
+    effective_nulls=_effective_null_tokens(audit, extra_null_tokens)
     out=df.copy()
     out=out.rename(columns=audit["header_map"])
     for col in out.columns:
         out[col]=out[col].map(lambda v: str(v).strip())
-        out[col]=out[col].map(lambda v: "" if v.lower() in NULL_TOKENS else v)
+        out[col]=out[col].map(lambda v: "" if v.lower() in effective_nulls else v)
     out=out.drop_duplicates().reset_index(drop=True)
     for col in out.columns:
-        out[col]=out[col].map(lambda v: f"'{v}" if is_formula_risk(v) else v)
+        out[col]=out[col].map(lambda v: f"'{v}" if is_formula_risk(v, null_tokens=effective_nulls) else v)
     return out
 
 
-def generate_pipeline_script(meta, audit):
+def generate_pipeline_script(meta, audit, extra_null_tokens=None):
     src_file=meta.get("file", "input.csv")
     stem=Path(src_file).stem
     out_file=f"clean_{stem}.csv"
     enc=meta.get("encoding", "utf-8")
     delim=meta.get("delimiter", ",")
     header_map=audit["header_map"]
-    null_tokens=sorted(NULL_TOKENS)
+    null_tokens=sorted(_effective_null_tokens(audit, extra_null_tokens))
 
     if enc=="xlsx":
         read_line="df=pd.read_excel(INPUT_PATH, sheet_name=0, dtype=str, keep_default_na=False)"

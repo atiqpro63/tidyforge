@@ -23,3 +23,17 @@ def test_audit_detects_all_sample_issues():
     assert "order_id" in audit["leading_zero_cols"]
     assert "status" in audit["constant_cols"]
     assert 0<=audit["score"]<=100
+
+
+def test_audit_merges_extra_null_tokens():
+    import pandas as pd
+
+    df=pd.DataFrame({"status": ["active", "TBD", "missing", "N/R", "n/a"]})
+    base=audit_table(df, {"warnings": []})
+    assert base["hidden_nulls"]==1
+
+    extended=audit_table(df, {"warnings": []}, extra_null_tokens="TBD, missing , N/R")
+    assert extended["hidden_nulls"]==4
+    assert {"tbd", "missing", "n/r"}.issubset(set(extended["null_tokens"]))
+    # Default NULL_TOKENS remain intact
+    assert "n/a" in extended["null_tokens"]

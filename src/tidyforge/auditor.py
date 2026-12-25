@@ -27,9 +27,24 @@ def normalize_headers(columns):
     return mapping
 
 
-def is_formula_risk(val):
+def parse_null_tokens(raw):
+    if not raw:
+        return set()
+    if isinstance(raw, str):
+        items=raw.split(",")
+    else:
+        items=raw
+    return {str(tok).strip().lower() for tok in items if str(tok).strip()}
+
+
+def resolve_null_tokens(extra_null_tokens=None):
+    return set(NULL_TOKENS) | parse_null_tokens(extra_null_tokens)
+
+
+def is_formula_risk(val, null_tokens=None):
+    tokens=NULL_TOKENS if null_tokens is None else null_tokens
     s=str(val)
-    if not s or s.strip().lower() in NULL_TOKENS:
+    if not s or s.strip().lower() in tokens:
         return False
     if s[0] in FORMULA_PREFIXES:
         return True
@@ -51,7 +66,8 @@ def _infer_type(values, is_lead_zero):
     return "string"
 
 
-def audit_table(df, meta):
+def audit_table(df, meta, extra_null_tokens=None):
+    effective_nulls=resolve_null_tokens(extra_null_tokens)
     rows, cols=df.shape
     header_map=normalize_headers(df.columns)
     messy_headers=[k for k, v in header_map.items() if k!=v]
@@ -70,7 +86,7 @@ def audit_table(df, meta):
         ws_count=int((series!=stripped).sum())
         whitespace_cells+=ws_count
 
-        null_mask=stripped.map(lambda x: x.lower() in NULL_TOKENS)
+        null_mask=stripped.map(lambda x: x.lower() in effective_nulls)
         null_count=int(null_mask.sum())
         hidden_nulls+=null_count
 
@@ -83,7 +99,7 @@ def audit_table(df, meta):
         if has_lead_zero:
             leading_zero_cols.append(header_map[str(col)])
 
-        formula_hits=int(series.map(is_formula_risk).sum())
+        formula_hits=int(series.map(lambda v: is_formula_risk(v, null_tokens=effective_nulls)).sum())
         formula_cells+=formula_hits
 
         examples=[]
@@ -133,5 +149,6 @@ def audit_table(df, meta):
         "leading_zero_cols": leading_zero_cols,
         "constant_cols": constant_cols,
         "warnings": list(meta.get("warnings", [])),
+        "null_tokens": sorted(effective_nulls),
         "columns": columns_info,
     }
