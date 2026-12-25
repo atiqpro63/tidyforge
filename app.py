@@ -4,7 +4,7 @@ import streamlit as st
 
 from tidyforge.auditor import audit_table
 from tidyforge.codegen import clean_dataframe, generate_pipeline_script
-from tidyforge.loader import load_table_bytes
+from tidyforge.loader import load_table_bytes, sheet_names
 from tidyforge.reporter import build_audit_report
 
 SAMPLE_PATH=Path(__file__).resolve().parent / "samples" / "messy_sales.csv"
@@ -39,7 +39,12 @@ if raw_bytes is None:
     st.info("Upload a file above or click **Try built-in messy sample** to see tidyforge in action.")
     st.stop()
 
-df, meta=load_table_bytes(raw_bytes, filename)
+sheet=0
+if filename.lower().endswith((".xlsx", ".xls")):
+    names=sheet_names(raw_bytes)
+    if len(names)>1:
+        sheet=st.selectbox("Sheet", names)
+df, meta=load_table_bytes(raw_bytes, filename, sheet=sheet)
 audit=audit_table(df, meta)
 cleaned=clean_dataframe(df, audit)
 script_py=generate_pipeline_script(meta, audit)
