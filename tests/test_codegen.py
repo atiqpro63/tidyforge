@@ -26,3 +26,26 @@ def test_generated_script_is_valid_python():
     script=generate_pipeline_script(meta, audit)
     tree=ast.parse(script)
     assert tree is not None
+
+
+def test_extra_null_tokens_flow_through_clean_codegen_and_cli(tmp_path):
+    from tidyforge.cli import main
+
+    csv_in=tmp_path / "custom_nulls.csv"
+    csv_in.write_text("id,note\n1,TBD\n2,missing\n3,N/R\n4,keep\n", encoding="utf-8")
+    out_dir=tmp_path / "out"
+
+    rc=main(["clean", str(csv_in), "--out", str(out_dir), "--null-tokens", "TBD,missing,N/R"])
+    assert rc==0
+
+    cleaned_text=(out_dir / "clean_custom_nulls.csv").read_text(encoding="utf-8")
+    assert cleaned_text.splitlines()==["id,note", "1,", "2,", "3,", "4,keep"]
+
+    script=(out_dir / "cleaning_pipeline.py").read_text(encoding="utf-8")
+    assert ast.parse(script) is not None
+    assert "'tbd'" in script
+    assert "'missing'" in script
+    assert "'n/r'" in script
+
+    rc_ins=main(["inspect", str(csv_in), "--null-tokens", "TBD,missing,N/R"])
+    assert rc_ins==0

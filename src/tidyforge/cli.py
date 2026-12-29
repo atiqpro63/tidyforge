@@ -29,14 +29,25 @@ def main(argv=None):
 
     p_ins=sub.add_parser("inspect", help="Audit a file without writing outputs.")
     p_ins.add_argument("input", help="Path to CSV or Excel file.")
+    p_ins.add_argument(
+        "--null-tokens",
+        default=None,
+        help="Comma-separated extra null placeholders (e.g. 'TBD,missing,N/R').",
+    )
     p_ins.add_argument("--json", action="store_true", help="Print audit results as JSON.")
     p_ins.add_argument("--sheet", default=0, help="Excel sheet name or index (default: 0).")
+
 
     p_cln=sub.add_parser("clean", help="Clean file and generate script + audit report.")
     p_cln.add_argument("input", help="Path to CSV or Excel file.")
     p_cln.add_argument("--sheet", default=0, help="Excel sheet name or index (default: 0).")
     p_cln.add_argument("--out", default="tidy_out", help="Output folder (default: tidy_out).")
     p_cln.add_argument("--dry-run", action="store_true", help="Preview summary without writing files.")
+    p_cln.add_argument(
+        "--null-tokens",
+        default=None,
+        help="Comma-separated extra null placeholders (e.g. 'TBD,missing,N/R').",
+    )
 
     args=parser.parse_args(argv)
     src=Path(args.input)
@@ -46,7 +57,8 @@ def main(argv=None):
 
     sheet=int(args.sheet) if str(args.sheet).isdigit() else args.sheet
     df, meta=load_table(src, sheet=sheet)
-    audit=audit_table(df, meta)
+    audit=audit_table(df, meta, extra_null_tokens=args.null_tokens)
+
 
     if args.command=="inspect":
         if args.json:
@@ -55,8 +67,8 @@ def main(argv=None):
             _print_summary(meta, audit)
         return 0
 
-    cleaned=clean_dataframe(df, audit)
-    script=generate_pipeline_script(meta, audit)
+    cleaned=clean_dataframe(df, audit, extra_null_tokens=args.null_tokens)
+    script=generate_pipeline_script(meta, audit, extra_null_tokens=args.null_tokens)
     report=build_audit_report(meta, audit, rows_after=len(cleaned))
 
     _print_summary(meta, audit, rows_after=len(cleaned))
