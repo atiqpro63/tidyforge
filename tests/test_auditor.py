@@ -39,6 +39,22 @@ def test_audit_handles_empty_frame():
     assert 0 <= audit["score"] <= 100
 
 
+def test_audit_applies_extra_null_tokens_per_column():
+    import pandas as pd
+
+    df = pd.DataFrame({
+        "first": ["TBD", "=1+1"],
+        "second": ["missing", "@SUM(A1)"],
+    })
+    audit = audit_table(df, {"warnings": []}, extra_null_tokens="TBD, missing")
+
+    assert audit["hidden_nulls"] == 2
+    assert audit["formula_cells"] == 2
+    assert [column["null_count"] for column in audit["columns"]] == [1, 1]
+    assert [column["formula_risks"] for column in audit["columns"]] == [1, 1]
+    assert {"tbd", "missing", "n/a"}.issubset(audit["null_tokens"])
+
+
 def test_audit_detects_all_sample_issues():
     df, meta=load_table(SAMPLE)
     audit=audit_table(df, meta)
