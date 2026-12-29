@@ -86,9 +86,9 @@ def audit_table(df, meta, extra_null_tokens=None):
         ws_count=int((series!=stripped).sum())
         whitespace_cells+=ws_count
 
-        null_mask=stripped.map(lambda x: x.lower() in effective_nulls)
-        null_count=int(null_mask.sum()) if len(null_mask) else 0
-        hidden_nulls+=null_count
+        null_mask = stripped.map(lambda x: x.lower() in effective_nulls)
+        null_count = int(null_mask.sum()) if len(null_mask) else 0
+        hidden_nulls += null_count
 
         non_null=stripped[~null_mask].tolist()
         unique_non_null=set(non_null)
@@ -99,10 +99,10 @@ def audit_table(df, meta, extra_null_tokens=None):
         if has_lead_zero:
             leading_zero_cols.append(header_map[str(col)])
 
-        formula_hits=int(
+        formula_hits = int(
             series.map(lambda v: is_formula_risk(v, null_tokens=effective_nulls)).sum()
         ) if len(series) else 0
-        formula_cells+=formula_hits
+        formula_cells += formula_hits
 
         examples=[]
         for val in non_null:
