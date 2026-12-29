@@ -11,18 +11,18 @@ DATE_RE=re.compile(r"^(\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4}
 
 def normalize_headers(columns):
     mapping={}
-    seen={}
+    used=set()
     for raw_col in columns:
         col_str=str(raw_col)
         slug=re.sub(r"[^a-zA-Z0-9]+", "_", col_str.strip()).strip("_").lower()
         if not slug:
             slug="col"
-        if slug in seen:
-            seen[slug]+=1
-            final=f"{slug}_{seen[slug]}"
-        else:
-            seen[slug]=1
-            final=slug
+        final=slug
+        suffix=1
+        while final in used:
+            suffix+=1
+            final=f"{slug}_{suffix}"
+        used.add(final)
         mapping[col_str]=final
     return mapping
 
@@ -71,7 +71,7 @@ def audit_table(df, meta):
         whitespace_cells+=ws_count
 
         null_mask=stripped.map(lambda x: x.lower() in NULL_TOKENS)
-        null_count=int(null_mask.sum())
+        null_count=int(null_mask.sum()) if len(null_mask) else 0
         hidden_nulls+=null_count
 
         non_null=stripped[~null_mask].tolist()
@@ -83,7 +83,7 @@ def audit_table(df, meta):
         if has_lead_zero:
             leading_zero_cols.append(header_map[str(col)])
 
-        formula_hits=int(series.map(is_formula_risk).sum())
+        formula_hits=int(series.map(is_formula_risk).sum()) if len(series) else 0
         formula_cells+=formula_hits
 
         examples=[]

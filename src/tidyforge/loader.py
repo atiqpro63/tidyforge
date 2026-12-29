@@ -49,14 +49,18 @@ def load_table_bytes(raw, filename="input.csv"):
     delim=_detect_delimiter(sample, meta["warnings"])
     meta["delimiter"]=delim
 
-    df=pd.read_csv(
-        io.BytesIO(raw),
-        encoding=enc,
-        sep=delim,
-        dtype=str,
-        keep_default_na=False,
-        on_bad_lines="warn",
-    )
+    try:
+        df=pd.read_csv(
+            io.BytesIO(raw),
+            encoding=enc,
+            sep=delim,
+            dtype=str,
+            keep_default_na=False,
+            on_bad_lines="warn",
+        )
+    except pd.errors.EmptyDataError:
+        meta["warnings"].append("File is empty; returning an empty table.")
+        return pd.DataFrame(dtype=str), meta
     return df, meta
 
 
